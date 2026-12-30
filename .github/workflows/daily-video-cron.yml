@@ -1,0 +1,118 @@
+name: Daily Bangla Video Studio
+
+on:
+  schedule:
+    # 02:00 UTC = 08:00 AM Bangladesh Standard Time (UTC+6)
+    - cron: '0 2 * * *'
+  workflow_dispatch:
+    inputs:
+      niche:
+        description: 'Niche (e.g. news, storytelling, motivation, tech, finance)'
+        required: false
+        type: choice
+        options:
+          - news
+          - storytelling
+          - motivation
+          - tech
+          - finance
+        default: storytelling
+      format:
+        description: 'Output format'
+        required: false
+        type: choice
+        options:
+          - story_reel
+          - quote_reel
+          - news_card
+        default: story_reel
+      voiceover:
+        description: 'Generate Bangla AI voiceover (edge-tts)?'
+        required: false
+        type: choice
+        options:
+          - 'yes'
+          - 'no'
+        default: 'no'
+      voice_gender:
+        description: 'Voice gender (used when voiceover=yes)'
+        required: false
+        type: choice
+        options:
+          - female
+          - male
+        default: female
+      headline:
+        description: 'Custom Bangla headline (leave blank to process next row in content/queue.csv)'
+        required: false
+        type: string
+        default: ''
+      body_text:
+        description: 'Custom Bangla body text (leave blank to process next row in content/queue.csv)'
+        required: false
+        type: string
+        default: ''
+
+permissions:
+  contents: write
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+
+      - name: Install FFmpeg and Noto Bengali fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-noto-core
+          fc-cache -fv
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Generate video or photocard
+        env:
+          INPUT_NICHE: ${{ inputs.niche }}
+          INPUT_FORMAT: ${{ inputs.format }}
+          INPUT_VOICEOVER: ${{ inputs.voiceover }}
+          INPUT_VOICE_GENDER: ${{ inputs.voice_gender }}
+          INPUT_HEADLINE: ${{ inputs.headline }}
+          INPUT_BODY: ${{ inputs.body_text }}
+        run: |
+          if [ -n "$INPUT_HEADLINE" ] || [ -n "$INPUT_BODY" ]; then
+            echo "Running custom workflow_dispatch job..."
+            python scripts/generate_content.py \
+              --niche "${INPUT_NICHE:-storytelling}" \
+              --format "${INPUT_FORMAT:-story_reel}" \
+              --voiceover "${INPUT_VOICEOVER:-no}" \
+              --voice_gender "${INPUT_VOICE_GENDER:-female}" \
+              --headline "$INPUT_HEADLINE" \
+              --body "$INPUT_BODY"
+          else
+            echo "Processing next row from content/queue.csv..."
+            python scripts/generate_content.py
+          fi
+
+      - name: Commit and push updated output and content
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add output/ content/
+          if git diff --cached --quiet; then
+            echo "No new files to commit."
+            exit 0
+          fi
+          git commit -m "chore: generate daily Bangla studio asset ($(date -u +%Y-%m-%d))"
+          git push
