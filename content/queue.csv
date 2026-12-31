@@ -1,4 +1,3 @@
 niche,format,voiceover,voice_gender,headline,body_text
-news,news_card,no,female,"শীতের সবজির বাজারে নতুন আপডেট","জেনে নিন আজকের বাজারদর ও ক্রেতাদের প্রতিক্রিয়া।"
-storytelling,story_reel,yes,male,"পদ্মা সেতুর অজানা কিছু তথ্য","জানেন কি পদ্মা সেতুর পিলারগুলো কতটা গভীর? চলুন জেনে নেওয়া যাক।"
-motivation,quote_reel,no,female,"সাফল্যের মূলমন্ত্র","প্রতিদিন ছোট ছোট পদক্ষেপই একদিন বড় পরিবর্তনের জন্ম দেয়।"
+storytelling,story_reel,yes,male,পদ্মা সেতুর অজানা কিছু তথ্য,জানেন কি পদ্মা সেতুর পিলারগুলো কতটা গভীর? চলুন জেনে নেওয়া যাক।
+motivation,quote_reel,no,female,সাফল্যের মূলমন্ত্র,প্রতিদিন ছোট ছোট পদক্ষেপই একদিন বড় পরিবর্তনের জন্ম দেয়।
